@@ -39,6 +39,13 @@ export const Works: Work[] = [
     createdAt: '2026-03-24',
   },
   {
+    cid: 'gg-a-10', author: 'gg',
+    type: 'article', ext: 'md',
+    title: '观影(26/11/16) —— 焦土之城和入侵者们的晚餐',
+    desc: '观影笔记',
+    createdAt: '2026-11-19',
+  },
+  {
     cid: 'gg-a-8', author: 'gg',
     type: 'article', ext: 'md',
     title: '氛围编程之毛1：AI辅助UI设计',
