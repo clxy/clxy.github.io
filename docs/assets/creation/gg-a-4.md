@@ -1,6 +1,6 @@
 # 神，涌现和AI
 <div class="article-head-img">
-  <img src="/assets/creation/gg-a-4-p-1.png"/>
+  <img src="/assets/creation/gg-a-4-title.png"/>
 </div>
 
 ## 一神和泛神

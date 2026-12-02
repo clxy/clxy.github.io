@@ -3,7 +3,7 @@
 ## 原画
 <a href="https://www.instagram.com/acloudikeep/" target="_blank">她姑的作品</a>
 <div class="article-head-img">
-  <img src="/assets/creation/gg-p-2-1.jpg"/>
+  <img src="/assets/creation/gg-p-2-title.png"/>
 </div>
 
 用Seedance 2.0 Fast 生成的动画：

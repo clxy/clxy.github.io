@@ -1,6 +1,6 @@
 # 氛围编程？编毛咧！
 <div class="article-head-img">
-  <img src="/assets/creation/gg-a-7-p-1.png"/>
+  <img src="/assets/creation/gg-a-7-title.png"/>
 </div>
 
 这个标题是用来吸引眼球的！原标题应该是《从氛围编程到超级应用》。

@@ -1,6 +1,6 @@
 # 智能＝记忆＋推理？
 <div class="article-head-img">
-  <img src="/assets/creation/gg-a-5-p-1.png"/>
+  <img src="/assets/creation/gg-a-5-title.png"/>
 </div>
 
 这里把智能简化成，由静态的知识——记忆，和动态演算——推理，这两部分组成的系统。
