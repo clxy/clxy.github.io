@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useTheme } from '@/components/useTheme'
+import { useI18n } from '@/i18n'
 import Giscus from '@giscus/vue'
 
 const props = defineProps<{
@@ -19,9 +20,7 @@ const giscusTheme = computed(() => {
   return 'preferred_color_scheme'
 })
 
-// 语言
-const userLang = navigator.language || 'en'
-const giscusLang = computed(() => userLang)
+const { locale } = useI18n()
 
 // 评论数
 const commentCount = ref(0)
@@ -85,7 +84,7 @@ onUnmounted(() => window.removeEventListener('message', handleMessage))
         emit-metadata="0"
         input-position="top"
         :theme="giscusTheme"
-        :lang="giscusLang" />
+        :lang="locale" />
     </div>
   </div>
 </template>

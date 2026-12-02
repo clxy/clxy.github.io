@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { CreationType, Works } from '@/creation/const'
+import { CreationType, defaultWorkLanguage, Works } from '@/creation/const'
 import { AppList } from '@/app/const'
+import { useI18n } from '@/i18n'
 
+const { t } = useI18n()
 const coverFiles = new Set(Object.keys(import.meta.glob('/public/assets/creation/*-title.png')))
 const creationTypes = Object.entries(CreationType)
 const selectedType = ref(creationTypes[0]?.[0])
@@ -46,17 +48,17 @@ onMounted(() => {
     class="flex flex-col items-center justify-center gap-4 h-80 md:h-120 w-full bg-cover bg-center "
     :style="{ backgroundImage: `url(${backgroundImages[currentImageIndex]})` }">
     <img src="/assets/logo.png">
-    <div class="text-white my-1">To be is to do.</div>
+    <div class="text-white my-1" lang="en">To be is to do.</div>
   </div>
 
   <div class="grid grid-cols-1 items-start gap-4 p-4 md:grid-cols-[minmax(0,2fr)_minmax(15rem,1fr)]">
     <UCard variant="subtle">
       <template #header>
         <UButton icon="i-mdi-lightbulb-on-outline" to="/creation" variant="link">
-          Creation
+          {{ t('creations') }}
         </UButton>
       </template>
-      <div class="flex items-center justify-center gap-4" role="group" aria-label="创作分类">
+      <div class="flex items-center justify-center gap-4" role="group" :aria-label="t('categories')">
         <UButton
           v-for="[value, type] in creationTypes"
           :key="value"
@@ -64,10 +66,10 @@ onMounted(() => {
           :icon="type.icon"
           :color="type.color"
           :variant="selectedType === value ? 'solid' : 'outline'"
-          :aria-label="type.name"
+          :aria-label="t(type.labelKey)"
           :aria-pressed="selectedType === value"
           aria-controls="homepage-work-preview"
-          :title="type.name"
+          :title="t(type.labelKey)"
           size="xl"
           @click="selectedType = value" />
       </div>
@@ -76,6 +78,7 @@ onMounted(() => {
         <ULink
           v-if="latestWork"
           :to="{ name: 'CreationDetail', query: { id: latestWork.cid } }"
+          :lang="latestWork.lang ?? defaultWorkLanguage"
           :style="coverUrl ? { backgroundImage: `url('${coverUrl}')` } : undefined"
           aria-labelledby="homepage-work-title"
           :aria-describedby="latestWork.desc ? 'homepage-work-desc' : undefined"
@@ -115,7 +118,7 @@ onMounted(() => {
           </div>
         </ULink>
         <p v-else class="grid size-full place-items-center rounded-md border border-default bg-default text-sm text-muted">
-          该分类暂无作品
+          {{ t('noCreations') }}
         </p>
       </div>
     </UCard>
@@ -124,7 +127,7 @@ onMounted(() => {
       <UCard variant="subtle">
         <template #header>
           <UButton icon="i-mdi-people-group-outline" to="/app" variant="link">
-            Us
+            {{ t('members') }}
           </UButton>
         </template>
         <div class="flex flex-wrap items-center justify-center gap-4">
@@ -143,7 +146,7 @@ onMounted(() => {
       <UCard variant="subtle">
         <template #header>
           <UButton icon="i-mdi-app-badge-outline" to="/app" variant="link">
-            App
+            {{ t('apps') }}
           </UButton>
         </template>
         <div v-if="AppList.length" class="flex items-center justify-center gap-4">
@@ -158,7 +161,7 @@ onMounted(() => {
             size="xl" />
         </div>
         <div v-else class="flex items-center justify-center">
-          <span class="text-gray-400">None</span>
+          <span class="text-gray-400">{{ t('noApps') }}</span>
         </div>
       </UCard>
     </aside>
@@ -170,14 +173,14 @@ onMounted(() => {
     </div>
     <div class="flex items-center justify-center gap-4 w-full">
       <UButton icon="i-mdi-email" to="mailto:j_clxy@hotmail.com" variant="link" color="info">
-        联系我们
+        {{ t('contact') }}
       </UButton>
       <UButton icon="i-mdi-shield-check" to="#" variant="link" color="info">
-        隐私权政策
+        {{ t('privacy') }}
       </UButton>
     </div>
     <div class="flex items-center justify-center gap-4 w-full text-sm">
-      <p>Copyright &copy; Clxy Studio All Rights Reserved</p>
+      <p lang="en">Copyright &copy; Clxy Studio All Rights Reserved</p>
     </div>
   </footer>
 </template>
@@ -192,6 +195,7 @@ onMounted(() => {
 name: Home
 meta:
   title: Home
+  titleKey: home
   icon: i-mdi-house-outline
   order: 1
 </route>

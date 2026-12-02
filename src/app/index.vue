@@ -25,6 +25,7 @@ console.log(`AppList`, AppList)
 name: App
 meta:
   title: App
+  titleKey: apps
   icon: i-mdi-app-badge-outline
   order: 3
 </route>

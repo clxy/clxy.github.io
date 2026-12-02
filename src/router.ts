@@ -2,6 +2,13 @@
 import { createRouter, createWebHistory, } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import autoRoutes from '~pages'
+import type { MessageKey } from '@/i18n'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    titleKey?: MessageKey
+  }
+}
 
 /**
  * 为了菜单准备的，带有父子嵌套关系的路由树

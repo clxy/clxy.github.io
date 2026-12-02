@@ -3,6 +3,7 @@ declare module '@/components/markdown-viewer.vue' {
 
   interface MarkdownViewerProps {
     filePath: string
+    contentLang?: string
   }
 
   const MarkdownViewer: DefineComponent<MarkdownViewerProps>

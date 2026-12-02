@@ -1,17 +1,22 @@
 <template>
-  <div v-html="htmlContent" class="prose dark:prose-invert max-w-none"></div>
+  <p v-if="loadFailed" class="text-error" role="status">{{ t('markdownLoadFailed') }}</p>
+  <div v-else :lang="contentLang" v-html="htmlContent" class="prose dark:prose-invert max-w-none"></div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import MarkdownIt from 'markdown-it'
 import collapsible from 'markdown-it-collapsible'
+import { useI18n } from '@/i18n'
 
 const props = defineProps < {
   filePath: string
+  contentLang?: string
 } > ()
 
 const htmlContent = ref('')
+const loadFailed = ref(false)
+const { t } = useI18n()
 const md = new MarkdownIt({ html: true, linkify: true })
 md.use(collapsible)
 
@@ -22,10 +27,10 @@ onMounted(async () => {
       const markdown = await response.text()
       htmlContent.value = md.render(markdown)
     } else {
-      htmlContent.value = `<p>Error loading file: ${props.filePath}</p>`
+      loadFailed.value = true
     }
-  } catch (error: unknown) {
-    htmlContent.value = `<p>Error: ${error}</p>`
+  } catch {
+    loadFailed.value = true
   }
 })
 </script>

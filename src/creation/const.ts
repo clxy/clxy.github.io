@@ -1,22 +1,27 @@
+import type { MessageKey } from '@/i18n'
+
 /**
  * Creation types and works
  */
 interface CreationTypeItem {
-  name: string
+  labelKey: MessageKey
   color: 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral'
   icon: string
 }
 export const CreationType: Record<string, CreationTypeItem> = {
-  'article': { name: '文章', color: 'secondary', icon: 'i-mdi-quill', },
-  'music': { name: '音乐', color: 'error', icon: 'i-mdi-music-note-eighth', },
-  'painting': { name: '绘画', color: 'warning', icon: 'i-mdi-art', },
-  'game': { name: '游戏', color: 'success', icon: 'i-mdi-google-gamepad', },
+  'article': { labelKey: 'article', color: 'secondary', icon: 'i-mdi-quill', },
+  'music': { labelKey: 'music', color: 'error', icon: 'i-mdi-music-note-eighth', },
+  'painting': { labelKey: 'painting', color: 'warning', icon: 'i-mdi-art', },
+  'game': { labelKey: 'game', color: 'success', icon: 'i-mdi-google-gamepad', },
 } as const
+
+export const defaultWorkLanguage = 'zh-CN'
 
 /**
  * 作品
  */
 export interface Work {
+  lang?: string
   type: string
   author: string
   cid: string
@@ -131,24 +136,4 @@ export interface Option {
   avatar?: { src: string }
 }
 
-export const TypeAll: Option = {
-  label: '全部',
-  value: 'all',
-  icon: ''
-}
-
-export const typeOptions: Option[] = [
-  { ...TypeAll, icon: 'i-mdi-view-dashboard' },
-  ...Object.entries(CreationType).map(([value, item]) => ({
-    label: item.name,
-    value,
-    icon: item.icon
-  }))
-]
-
-export const authorOptions: Option[] = [
-  { ...TypeAll, icon: 'i-mdi-people-group-outline' },
-  ...Array
-    .from(new Set(Works.map(w => w.author)))
-    .map(a => ({ label: a, value: a, avatar: { src: `/assets/${a}.png`, } }))
-]
+export const authors = [...new Set(Works.map(work => work.author))]

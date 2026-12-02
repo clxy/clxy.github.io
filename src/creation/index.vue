@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref, computed, h, resolveComponent, watch, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { CreationType, Works, type Work, typeOptions, authorOptions, } from './const'
+import { useI18n } from '@/i18n'
+import { authors, CreationType, defaultWorkLanguage, Works, type Option, type Work } from './const'
 
 import type { TableColumn } from '@nuxt/ui'
 
 const route = useRoute()
 const router = useRouter()
+const { t, formatDate } = useI18n()
 
 // 过滤条件
 const filter = ref({
@@ -25,8 +27,16 @@ watch(filter, val => {
   })
 }, { deep: true })
 
-const typeIcon = computed(() => typeOptions.find(o => o.value === filter.value.type)?.icon)
-const authorOption = computed(() => authorOptions.find(o => o.value === filter.value.author))
+const typeOptions = computed<Option[]>(() => [
+  { label: t('all'), value: 'all', icon: 'i-mdi-view-dashboard' },
+  ...Object.entries(CreationType).map(([value, item]) => ({ label: t(item.labelKey), value, icon: item.icon })),
+])
+const authorOptions = computed<Option[]>(() => [
+  { label: t('all'), value: 'all', icon: 'i-mdi-people-group-outline' },
+  ...authors.map(author => ({ label: author, value: author, avatar: { src: `/assets/${author}.png` } })),
+])
+const typeIcon = computed(() => typeOptions.value.find(o => o.value === filter.value.type)?.icon)
+const authorOption = computed(() => authorOptions.value.find(o => o.value === filter.value.author))
 
 
 // 检索结果
@@ -57,10 +67,10 @@ const UAvatar = resolveComponent('UserAvatar')
 const UButton = resolveComponent('UButton')
 const UIcon = resolveComponent('UIcon')
 const Comment = defineAsyncComponent(() => import('@/components/comment.vue'))
-const createColumnHeader = (icon: string) => h(
+const createColumnHeader = (icon: string, label: string) => h(
   'div',
   { class: 'flex items-center justify-center gap-1' },
-  [h(UIcon, { name: icon, class: 'w-5 h-5' })]
+  [h(UIcon, { name: icon, class: 'w-5 h-5', 'aria-hidden': 'true' }), h('span', { class: 'sr-only' }, label)]
 )
 
 const columns: TableColumn<WorkColumn>[] = [
@@ -75,7 +85,7 @@ const columns: TableColumn<WorkColumn>[] = [
   },
   {
     accessorKey: 'title',
-    header: '标题',
+    header: () => t('title'),
     cell: ({ row }) => {
       // console.log(JSON.stringify(row))
       const icon = row.original.icon
@@ -87,6 +97,7 @@ const columns: TableColumn<WorkColumn>[] = [
           variant: 'ghost',
           size: 'xl',
           to: `/creation/detail?id=${row.original.cid}`,
+          lang: row.original.lang ?? defaultWorkLanguage,
         },
         () => `${row.getValue('title')}`
       )
@@ -94,7 +105,7 @@ const columns: TableColumn<WorkColumn>[] = [
   },
   {
     accessorKey: 'comment',
-    header: () => createColumnHeader('i-mdi-comment-multiple'),
+    header: () => createColumnHeader('i-mdi-comment-multiple', t('comments')),
     meta: {
       class: {
         th: 'w-10 text-center',
@@ -112,7 +123,7 @@ const columns: TableColumn<WorkColumn>[] = [
   },
   {
     accessorKey: 'author',
-    header: () => createColumnHeader('i-mdi-account'),
+    header: () => createColumnHeader('i-mdi-account', t('author')),
     meta: {
       class: {
         th: 'w-10 text-center',
@@ -127,14 +138,14 @@ const columns: TableColumn<WorkColumn>[] = [
   },
   {
     accessorKey: 'createdAt',
-    header: () => createColumnHeader('i-mdi-calendar-clock'),
+    header: () => createColumnHeader('i-mdi-calendar-clock', t('published')),
     meta: {
       class: {
         th: 'w-20 text-center',
         td: 'text-center',
       },
     },
-    cell: ({ row }) => row.original.createdAt,
+    cell: ({ row }) => h('time', { datetime: row.original.createdAt }, formatDate(row.original.createdAt)),
   },
 ]
 
@@ -142,7 +153,7 @@ const columns: TableColumn<WorkColumn>[] = [
 
 <template>
   <UContainer>
-    <div>Creation</div>
+    <div>&nbsp;</div>
 
     <UCard variant="subtle">
       <!--
@@ -153,17 +164,17 @@ const columns: TableColumn<WorkColumn>[] = [
       </template>
 -->
       <div class="flex items-center justify-center gap-4">
-        <USelect v-model="filter.author" :items="authorOptions" class="w-48"
+        <USelect v-model="filter.author" :items="authorOptions" :aria-label="t('author')" class="w-48"
           :avatar="authorOption?.avatar" :icon="authorOption?.icon" />
-        <USelect v-model="filter.type" :items="typeOptions" class="w-48" :icon="typeIcon" />
-        <UInput placeholder="Search..." v-model="filter.keyword">
+        <USelect v-model="filter.type" :items="typeOptions" :aria-label="t('category')" class="w-48" :icon="typeIcon" />
+        <UInput v-model="filter.keyword" :placeholder="t('search')" :aria-label="t('search')">
           <template v-if="filter.keyword?.length" #trailing>
             <UButton
               color="neutral"
               variant="link"
               size="sm"
               icon="i-lucide-circle-x"
-              aria-label="Clear input"
+              :aria-label="t('clearSearch')"
               @click="filter.keyword = ''" />
           </template>
         </UInput>
@@ -186,6 +197,7 @@ const columns: TableColumn<WorkColumn>[] = [
 name: Creation
 meta:
   title: Creation
+  titleKey: creations
   icon: i-mdi-lightbulb-on-outline
   order: 2
 </route>

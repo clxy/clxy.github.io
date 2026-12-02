@@ -5,16 +5,18 @@ import type { RouteRecordRaw } from 'vue-router'
 import type { NavigationMenuItem } from '@nuxt/ui'
 
 import { routeTree, } from '@/router'
+import { languages, useI18n } from '@/i18n'
 import { useTheme } from './useTheme'
 import Logo from './logo.vue'
 
 const router = useRouter()
+const { locale, setLocale, t } = useI18n()
 
 // 从routes meta里提取Menu Item信息
 const route2MenuItem = (route: RouteRecordRaw, level = 1): NavigationMenuItem => {
   const isActive = router.currentRoute.value.path.startsWith(route.path)
   const menuItem = {
-    label: route?.meta?.title as string | undefined,
+    label: route.meta?.titleKey ? t(route.meta.titleKey) : route.meta?.title as string | undefined,
     icon: route?.meta?.icon as string | undefined,
     to: route.path,
     defaultOpen: true,
@@ -47,6 +49,12 @@ const vMenuItems = computed(() => routeTree.map((route) => route2MenuItem(route,
 
 // Theme
 const { themeItems, } = useTheme()
+const languageItems = computed(() => languages.map(({ code, label }) => ({
+  label,
+  type: 'checkbox' as const,
+  checked: locale.value === code,
+  onSelect: () => setLocale(code),
+})))
 
 // 侧边栏菜单开闭状态
 const slideoverState = ref(false)
@@ -68,19 +76,23 @@ const slideoverState = ref(false)
 
     <div class="flex items-center justify-between h-(--ui-header-height)">
       <UDropdownMenu :items="themeItems" :content="{ align: 'start' }" :ui="{ content: 'w-48' }">
-        <UButton label="" color="neutral" variant="ghost" icon="i-mdi-sun-moon-stars" />
+        <UButton :aria-label="t('theme')" :title="t('theme')" color="neutral" variant="ghost" icon="i-mdi-sun-moon-stars" />
+      </UDropdownMenu>
+
+      <UDropdownMenu :items="languageItems" :content="{ align: 'end' }">
+        <UButton :aria-label="t('language')" :title="t('language')" color="neutral" variant="ghost" icon="i-mdi-translate" />
       </UDropdownMenu>
 
       <UButton
-        label="" color="neutral" variant="ghost" icon="i-mdi-github"
+        aria-label="GitHub" color="neutral" variant="ghost" icon="i-mdi-github"
         to="https://github.com/clxy/clxy.github.io" target="_blank" />
 
       <USlideover side="right" v-model:open="slideoverState" class="md:hidden">
-        <UButton label="" color="neutral" variant="outline" icon="i-mdi-menu" />
+        <UButton :aria-label="t('openMenu')" color="neutral" variant="outline" icon="i-mdi-menu" />
         <template #header>
           <div class="flex items-center justify-between w-full h-(--ui-header-height)">
             <Logo :noLink="true" />
-            <UButton @click="slideoverState = false" icon="i-mdi-arrow-right" variant="ghost" color="neutral" />
+            <UButton :aria-label="t('closeMenu')" @click="slideoverState = false" icon="i-mdi-arrow-right" variant="ghost" color="neutral" />
           </div>
         </template>
         <template #body>
