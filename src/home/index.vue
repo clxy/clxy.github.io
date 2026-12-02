@@ -6,6 +6,7 @@ import { AppList } from '@/app/const'
 const coverFiles = new Set(Object.keys(import.meta.glob('/public/assets/creation/*-title.png')))
 const creationTypes = Object.entries(CreationType)
 const selectedType = ref(creationTypes[0]?.[0])
+const selectedCategory = computed(() => selectedType.value ? CreationType[selectedType.value] : undefined)
 const latestWork = computed(() => Works
   .filter(work => work.type === selectedType.value)
   .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0])
@@ -78,9 +79,27 @@ onMounted(() => {
           :style="coverUrl ? { backgroundImage: `url('${coverUrl}')` } : undefined"
           aria-labelledby="homepage-work-title"
           :aria-describedby="latestWork.desc ? 'homepage-work-desc' : undefined"
-          class="group flex size-full overflow-hidden rounded-md border border-default bg-default bg-cover bg-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          class="group relative flex size-full overflow-hidden rounded-md border border-default bg-default bg-cover bg-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <div
-            class="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 px-6 py-4 text-center"
+            v-if="!coverUrl && selectedCategory"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-40"
+            :style="{ color: `var(--ui-${selectedCategory.color})` }">
+            <div class="grid w-max shrink-0 -rotate-12 gap-y-9 sm:gap-y-14">
+              <div
+                v-for="row in 4"
+                :key="row"
+                class="flex gap-11 even:translate-x-10 last:hidden sm:gap-16 sm:even:translate-x-13 sm:last:flex">
+                <UIcon
+                  v-for="column in 17"
+                  :key="column"
+                  :name="selectedCategory.icon"
+                  class="size-9 shrink-0 sm:size-11" />
+              </div>
+            </div>
+          </div>
+          <div
+            class="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-3 px-6 py-4 text-center"
             :class="coverUrl ? 'bg-neutral-950/65 text-white' : 'bg-elevated/60 text-highlighted'">
             <h2
               id="homepage-work-title"
