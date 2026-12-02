@@ -1,8 +1,20 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { CreationType } from '@/creation/const'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { CreationType, Works } from '@/creation/const'
 import { AppList } from '@/app/const'
 
+const coverFiles = new Set(Object.keys(import.meta.glob('/public/assets/creation/*-title.png')))
+const creationTypes = Object.entries(CreationType)
+const selectedType = ref(creationTypes[0]?.[0])
+const latestWork = computed(() => Works
+  .filter(work => work.type === selectedType.value)
+  .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0])
+const coverUrl = computed(() => {
+  if (!latestWork.value) return
+
+  const url = `/assets/creation/${latestWork.value.cid}-title.png`
+  return coverFiles.has(`/public${url}`) ? url : undefined
+})
 
 // 定义背景图片列表
 const backgroundImages = [
@@ -36,66 +48,101 @@ onMounted(() => {
     <div class="text-white my-1">To be is to do.</div>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+  <div class="grid grid-cols-1 items-start gap-4 p-4 md:grid-cols-[minmax(0,2fr)_minmax(15rem,1fr)]">
     <UCard variant="subtle">
       <template #header>
         <UButton icon="i-mdi-lightbulb-on-outline" to="/creation" variant="link">
           Creation
         </UButton>
       </template>
-      <div class="flex items-center justify-center gap-4">
+      <div class="flex items-center justify-center gap-4" role="group" aria-label="创作分类">
         <UButton
-          v-for="(type, index) in CreationType"
-          :key="index"
+          v-for="[value, type] in creationTypes"
+          :key="value"
+          type="button"
           :icon="type.icon"
           :color="type.color"
-          :to="`/creation?type=${index}`"
-          variant="outline"
-          size="xl" />
+          :variant="selectedType === value ? 'solid' : 'outline'"
+          :aria-label="type.name"
+          :aria-pressed="selectedType === value"
+          aria-controls="homepage-work-preview"
+          :title="type.name"
+          size="xl"
+          @click="selectedType = value" />
+      </div>
 
+      <div id="homepage-work-preview" class="mt-4 h-72 sm:h-96" aria-live="polite">
+        <ULink
+          v-if="latestWork"
+          :to="{ name: 'CreationDetail', query: { id: latestWork.cid } }"
+          :style="coverUrl ? { backgroundImage: `url('${coverUrl}')` } : undefined"
+          aria-labelledby="homepage-work-title"
+          :aria-describedby="latestWork.desc ? 'homepage-work-desc' : undefined"
+          class="group flex size-full overflow-hidden rounded-md border border-default bg-default bg-cover bg-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <div
+            class="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 px-6 py-4 text-center"
+            :class="coverUrl ? 'bg-neutral-950/65 text-white' : 'bg-elevated/60 text-highlighted'">
+            <h2
+              id="homepage-work-title"
+              class="line-clamp-3 max-w-2xl wrap-break-word text-2xl leading-snug font-semibold text-balance group-hover:underline sm:text-3xl">
+              {{ latestWork.title }}
+            </h2>
+            <p
+              v-if="latestWork.desc"
+              id="homepage-work-desc"
+              class="line-clamp-4 max-w-prose wrap-break-word text-sm text-pretty opacity-85 sm:text-base">
+              {{ latestWork.desc }}
+            </p>
+          </div>
+        </ULink>
+        <p v-else class="grid size-full place-items-center rounded-md border border-default bg-default text-sm text-muted">
+          该分类暂无作品
+        </p>
       </div>
     </UCard>
 
-    <UCard variant="subtle">
-      <template #header>
-        <UButton icon="i-mdi-app-badge-outline" to="/app" variant="link">
-          App
-        </UButton>
-      </template>
-      <div v-if="AppList.length" class="flex items-center justify-center gap-4">
-        <UButton
-          v-for="(app, index) in AppList"
-          :key="index"
-          :icon="app.icon"
-          :color="app.color"
-          :to="app.path"
-          :title="app.name"
-          variant="outline"
-          size="xl" />
-      </div>
-      <div v-else class="flex items-center justify-center">
-        <span class="text-gray-400">None</span>
-      </div>
-    </UCard>
+    <aside class="grid min-w-0 gap-4">
+      <UCard variant="subtle">
+        <template #header>
+          <UButton icon="i-mdi-people-group-outline" to="/app" variant="link">
+            Us
+          </UButton>
+        </template>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <ULink to="/creation?author=yh">
+            <UserAvatar user="yh" size="3xl" />
+          </ULink>
+          <ULink to="/creation?author=mm">
+            <UserAvatar user="mm" size="3xl" />
+          </ULink>
+          <ULink to="/creation?author=gg">
+            <UserAvatar user="gg" size="3xl" />
+          </ULink>
+        </div>
+      </UCard>
 
-    <UCard variant="subtle">
-      <template #header>
-        <UButton icon="i-mdi-people-group-outline" to="/app" variant="link">
-          Us
-        </UButton>
-      </template>
-      <div class="flex items-center justify-center gap-4">
-        <ULink to="/creation?author=yh">
-          <UserAvatar user="yh" size="3xl" />
-        </ULink>
-        <ULink to="/creation?author=mm">
-          <UserAvatar user="mm" size="3xl" />
-        </ULink>
-        <ULink to="/creation?author=gg">
-          <UserAvatar user="gg" size="3xl" />
-        </ULink>
-      </div>
-    </UCard>
+      <UCard variant="subtle">
+        <template #header>
+          <UButton icon="i-mdi-app-badge-outline" to="/app" variant="link">
+            App
+          </UButton>
+        </template>
+        <div v-if="AppList.length" class="flex items-center justify-center gap-4">
+          <UButton
+            v-for="(app, index) in AppList"
+            :key="index"
+            :icon="app.icon"
+            :color="app.color"
+            :to="app.path"
+            :title="app.name"
+            variant="outline"
+            size="xl" />
+        </div>
+        <div v-else class="flex items-center justify-center">
+          <span class="text-gray-400">None</span>
+        </div>
+      </UCard>
+    </aside>
   </div>
 
   <footer>
