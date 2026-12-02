@@ -3,7 +3,7 @@
 ### ※ 有剧透！有剧透！
 
 <div class="article-head-img">
-  <img src="/assets/creation/gg-a-10-p-1.png"/>
+  <img src="/assets/creation/gg-a-10-title.png"/>
 </div>
 
 ## 入侵者们的晚餐

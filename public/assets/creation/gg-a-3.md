@@ -1,6 +1,6 @@
 # 从卢德运动到程序员和AI
 <div class="article-head-img">
-  <img src="/assets/creation/gg-a-3-p-1.png"/>
+  <img src="/assets/creation/gg-a-3-title.png"/>
 </div>
 
 ## 卢德运动

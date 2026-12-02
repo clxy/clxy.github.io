@@ -1,7 +1,7 @@
 # 氛围编程之毛：AI辅助UI设计
 
 <div class="article-head-img">
-  <img src="/assets/creation/gg-a-8-p-1.png"/>
+  <img src="/assets/creation/gg-a-8-title.png"/>
 </div>
 
 UI设计是老程序员的痛啊！ \

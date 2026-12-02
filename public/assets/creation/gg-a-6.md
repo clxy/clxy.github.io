@@ -1,6 +1,6 @@
 # 特么到底算谁的?
 <div class="article-head-img">
-  <img src="/assets/creation/gg-a-6-0.png"/>
+  <img src="/assets/creation/gg-a-6-title.png"/>
 </div>
 
 前些天，有篇文章，收获了一个评论，是建议我用工具检测下文章的AI率。\
